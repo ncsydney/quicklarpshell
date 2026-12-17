@@ -6,16 +6,24 @@ import QtQuick
 import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects // Nodig voor FastBlur en OpacityMask
 import "../theme"
+import "../state"
+import "../selector"
+import "../path"
 
 PanelWindow {
     id: root
     property var screen
+
+    readonly property bool isOpenForScreen: MediaPlayerState.playerVisible &&
+        (!MediaPlayerState.targetScreen || MediaPlayerState.targetScreen === root.screen)
 
     property bool showOutputMenu: false
 
     // ── IPC Handler voor het openen/sluiten via shortcuts of de balk ──
     IpcHandler {
         target: "mediaplayer"
+        enabled: root.screen === Quickshell.screens[0]
+
         function toggle() {
             MediaPlayerState.toggle();
             if (!MediaPlayerState.playerVisible) {
@@ -25,7 +33,7 @@ PanelWindow {
     }
 
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: MediaPlayerState.playerVisible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: root.isOpenForScreen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     WlrLayershell.namespace: "quickshell-mediaplayer"
 
     anchors {
@@ -35,8 +43,10 @@ PanelWindow {
         right: true
     }
 
+    visible: root.isOpenForScreen || panel.opacity > 0.01
+
     mask: Region {
-        item: MediaPlayerState.playerVisible ? maskCover : null
+        item: root.isOpenForScreen ? maskCover : null
     }
 
     Item {
@@ -68,7 +78,7 @@ PanelWindow {
 
     Timer {
         interval: 200
-        running: root.activePlayer && root.activePlayer.isPlaying && MediaPlayerState.playerVisible
+        running: root.activePlayer && root.activePlayer.isPlaying && root.isOpenForScreen
         repeat: true
         onTriggered: {
             if (root.activePlayer) {
@@ -87,7 +97,7 @@ PanelWindow {
     // Sluiten bij klikken buiten het paneel
     MouseArea {
         anchors.fill: parent
-        enabled: MediaPlayerState.playerVisible
+        enabled: root.isOpenForScreen
         onClicked: {
             MediaPlayerState.hide();
             root.showOutputMenu = false;
@@ -126,7 +136,7 @@ PanelWindow {
         border.width: 1
 
         transform: Translate {
-            y: MediaPlayerState.playerVisible ? 0 : -root.panelH - 20
+            y: root.isOpenForScreen ? 0 : -root.panelH - 20
             Behavior on y {
                 NumberAnimation {
                     duration: 400
@@ -134,7 +144,7 @@ PanelWindow {
                 }
             }
         }
-        opacity: MediaPlayerState.playerVisible ? 1.0 : 0.0
+        opacity: root.isOpenForScreen ? 1.0 : 0.0
         Behavior on opacity {
             NumberAnimation { duration: 300 }
         }
@@ -187,7 +197,7 @@ PanelWindow {
                 opacity: 0.4
                 font {
                     pixelSize: 13
-                    family: "JetBrainsMono Nerd Font"
+                    family: Paths.usedFontFamily
                 }
             }
 
@@ -208,8 +218,11 @@ PanelWindow {
                         Text {
                             text: "󰓇"
                             color: Colors.colFg
-                            font.family: "JetBrainsMono Nerd Font"
-                            font.pixelSize: 14
+                            font {
+                                family: Paths.usedFontFamily
+                                pixelSize: 14
+
+                            }
                         }
                         Text {
                             text: root.activePlayer ? (root.activePlayer.identity || "Media") : ""
@@ -217,7 +230,7 @@ PanelWindow {
                             opacity: 0.8
                             font {
                                 pixelSize: 12
-                                family: "JetBrainsMono Nerd Font"
+                                family: Paths.usedFontFamily
                                 weight: Font.Medium
                             }
                         }
@@ -241,7 +254,7 @@ PanelWindow {
                             color: Colors.colFg
                             font {
                                 pixelSize: 11
-                                family: "JetBrainsMono Nerd Font"
+                                family: Paths.usedFontFamily
                                 weight: Font.Medium
                             }
                         }
@@ -268,8 +281,8 @@ PanelWindow {
                         color: Colors.colFg
                         font {
                             pixelSize: 15
-                            family: "JetBrainsMono Nerd Font"
-                            weight: Font.Bold
+                            family: Paths.usedFontFamily
+                            bold: true
                         }
                     }
 
@@ -281,7 +294,7 @@ PanelWindow {
                         opacity: 0.75
                         font {
                             pixelSize: 12
-                            family: "JetBrainsMono Nerd Font"
+                            family: Paths.usedFontFamily
                         }
                     }
                 }
@@ -317,7 +330,7 @@ PanelWindow {
                             opacity: 0.6
                             font {
                                 pixelSize: 10
-                                family: "JetBrainsMono Nerd Font"
+                                family: Paths.usedFontFamily
                             }
                         }
 
@@ -329,7 +342,7 @@ PanelWindow {
                             opacity: 0.6
                             font {
                                 pixelSize: 10
-                                family: "JetBrainsMono Nerd Font"
+                                family: Paths.usedFontFamily
                             }
                         }
                     }
@@ -353,8 +366,10 @@ PanelWindow {
                             text: "󰒟"
                             color: (root.activePlayer && root.activePlayer.shuffle) ? MatuColors.md3.primary : Colors.colFg
                             opacity: (root.activePlayer && root.activePlayer.shuffle) ? 1.0 : 0.7
-                            font.family: "JetBrainsMono Nerd Font"
-                            font.pixelSize: 14
+                            font {
+                                family: Paths.usedFontFamily
+                                pixelSize: 14
+                            }
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -373,8 +388,10 @@ PanelWindow {
                             anchors.centerIn: parent
                             text: "󰒮"
                             color: Colors.colFg
-                            font.family: "JetBrainsMono Nerd Font"
-                            font.pixelSize: 16
+                            font {
+                                family: Paths.usedFontFamily
+                                pixelSize: 16
+                            }
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -396,8 +413,10 @@ PanelWindow {
                             anchors.centerIn: parent
                             text: (root.activePlayer && root.activePlayer.isPlaying) ? "󰏤" : "󰐊"
                             color: Colors.colFg
-                            font.family: "JetBrainsMono Nerd Font"
-                            font.pixelSize: 18
+                            font {
+                                family: Paths.usedFontFamily
+                                pixelSize: 18
+                            }
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -414,8 +433,10 @@ PanelWindow {
                             anchors.centerIn: parent
                             text: "󰒭"
                             color: Colors.colFg
-                            font.family: "JetBrainsMono Nerd Font"
-                            font.pixelSize: 16
+                            font {
+                                family: Paths.usedFontFamily
+                                pixelSize: 16
+                            }
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -438,8 +459,10 @@ PanelWindow {
                             text: (root.activePlayer && root.activePlayer.loopStatus === "Track") ? "󰑘" : "󰑖"
                             color: parent.isRepeating ? Colors.colBlue : Colors.colFg
                             opacity: parent.isRepeating ? 1.0 : 0.7
-                            font.family: "JetBrainsMono Nerd Font"
-                            font.pixelSize: 16
+                            font {
+                                family: Paths.usedFontFamily
+                                pixelSize: 16
+                            }
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -455,6 +478,7 @@ PanelWindow {
             // ────────────────────────────────────────────────────────
             // VIEW 2: MEDIA OUTPUT SELECTION MENU (Aparte Component)
             // ────────────────────────────────────────────────────────
+
             MediaOutputSelector {
                 anchors.fill: parent
                 visible: root.showOutputMenu

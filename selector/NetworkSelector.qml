@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Networking
 import "../theme"
+import "../path"
 
 ColumnLayout {
     id: root
@@ -22,12 +23,12 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         Text {
-            text: root.selectedNetwork ? "Verbind met " + root.selectedNetwork.name : "Netwerkcentrum"
+            text: root.selectedNetwork ? "connect to " + root.selectedNetwork.name : "Networkcenter"
             color: Colors.colFg
             font {
                 pixelSize: 14
-                family: "JetBrainsMono Nerd Font"
-                weight: Font.Bold
+                family: Paths.usedFontFamily
+                bold: true
             }
             elide: Text.ElideRight
             Layout.fillWidth: true
@@ -41,8 +42,10 @@ ColumnLayout {
                 anchors.centerIn: parent
                 text: root.selectedNetwork ? "󰁍" : "󰅖"
                 color: MatuColors.md3.primary
-                font.family: "JetBrainsMono Nerd Font"
-                font.pixelSize: 14
+                font {
+                    family: Paths.usedFontFamily
+                    pixelSize: 14
+                }
             }
             MouseArea {
                 anchors.fill: parent
@@ -72,12 +75,12 @@ ColumnLayout {
         Text {
             anchors.centerIn: parent
             visible: !root.wifiDevice || root.wifiDevice.networks.values.length === 0
-            text: "Geen netwerken gevonden"
+            text: "No networks found!"
             color: Colors.colFg
             opacity: 0.5
             font {
                 pixelSize: 12
-                family: "JetBrainsMono Nerd Font"
+                family: Paths.usedFontFamily
             }
         }
 
@@ -97,18 +100,20 @@ ColumnLayout {
                 Text {
                     text: modelData.connected ? "󰤨" : "󰤯"
                     color: modelData.connected ? MatuColors.md3.primary : Colors.colFg
-                    font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 16
+                    font {
+                        family: Paths.usedFontFamily
+                        pixelSize: 16
+                    }
                 }
 
                 Text {
                     Layout.fillWidth: true
-                    text: modelData.name || "Onbekend netwerk"
+                    text: modelData.name || "Unknown network"
                     color: Colors.colFg
                     elide: Text.ElideRight
                     font {
                         pixelSize: 12
-                        family: "JetBrainsMono Nerd Font"
+                        family: Paths.usedFontFamily
                         weight: modelData.connected ? Font.Bold : Font.Normal
                     }
                 }
@@ -117,8 +122,10 @@ ColumnLayout {
                     visible: modelData.connected
                     text: "󰄬"
                     color: MatuColors.md3.primary
-                    font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 16
+                    font {
+                        family: Paths.usedFontFamily
+                        pixelSize: 16
+                    }
                 }
             }
 
@@ -147,12 +154,12 @@ ColumnLayout {
         visible: root.selectedNetwork !== null
 
         Text {
-            text: "Wachtwoord vereist voor:\n" + (root.selectedNetwork ? root.selectedNetwork.name : "")
+            text: "Password:\n" + (root.selectedNetwork ? root.selectedNetwork.name : "")
             color: Colors.colFg
             opacity: 0.8
             font {
                 pixelSize: 12
-                family: "JetBrainsMono Nerd Font"
+                family: Paths.usedFontFamily
             }
             wrapMode: Text.WordWrap
             Layout.fillWidth: true
@@ -176,7 +183,7 @@ ColumnLayout {
                 color: Colors.colFg
                 font {
                     pixelSize: 13
-                    family: "JetBrainsMono Nerd Font"
+                    family: Paths.usedFontFamily
                 }
                 echoMode: TextInput.Password
                 focus: root.selectedNetwork !== null
@@ -198,8 +205,10 @@ ColumnLayout {
                 text: "󰌾"
                 color: Colors.colFg
                 opacity: 0.4
-                font.family: "JetBrainsMono Nerd Font"
-                font.pixelSize: 14
+                font {
+                    family: Paths.usedFontFamily
+                    pixelSize: 14
+                }
             }
         }
 
@@ -214,12 +223,12 @@ ColumnLayout {
 
             Text {
                 anchors.centerIn: parent
-                text: "Verbinden"
+                text: "Connect"
                 color: Colors.colBlue
                 font {
                     pixelSize: 13
-                    family: "JetBrainsMono Nerd Font"
-                    weight: Font.Bold
+                    family: Paths.usedFontFamily
+                    bold: true
                 }
             }
 

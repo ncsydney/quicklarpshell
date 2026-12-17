@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../theme"
+import "../path"
 
 Slider {
     id: root
@@ -82,7 +83,7 @@ Slider {
                 Text {
                     text: "󰃞"
                     font {
-                        family: "JetBrainsMono Nerd Font"
+                        family: Paths.usedFontFamily
                         pixelSize: 16
                         bold: true
                     }
@@ -91,7 +92,7 @@ Slider {
                 Text {
                     text: "Brightness"
                     font {
-                        family: "JetBrainsMono Nerd Font"
+                        family: Paths.usedFontFamily
                         pixelSize: 16
                         bold: true
                     }
@@ -103,8 +104,10 @@ Slider {
 
             Text {
                 text: Math.round(root.value) + "%"
-                font.family: "JetBrainsMono Nerd Font"
-                font.pixelSize: 12
+                font {
+                    family: Paths.usedFontFamily
+                    pixelSize: 12
+                }
                 color: Colors.colFg
                 opacity: 0.7
                 Layout.alignment: Qt.AlignVCenter

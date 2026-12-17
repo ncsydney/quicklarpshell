@@ -1,0 +1,4 @@
+singleton SettingsState 1.0 SettingsState.qml
+singleton QuickSettingsState 1.0 QuickSettingsState.qml
+singleton PowerMenuState 1.0 PowerMenuState.qml
+singleton MediaPlayerState 1.0 MediaPlayerState.qml

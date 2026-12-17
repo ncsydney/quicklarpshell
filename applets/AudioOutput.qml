@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell.Io
 import "../theme"
+import "../path"
 
 Rectangle {
     id: root
@@ -76,8 +77,11 @@ Rectangle {
                 Text {
                     text: root.activeSinkName.toLowerCase().includes("head") ? "󰋋" : "󰓃"
                     color: MatuColors.md3.primary
-                    font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 16
+                    font {
+                        family: Paths.usedFontFamily
+                        pixelSize: 13
+                        bold: true
+                    }
                     anchors.verticalCenter: parent.verticalCenter
                 }
 
@@ -85,9 +89,11 @@ Rectangle {
                     width: parent.width - 26
                     text: root.activeSinkName
                     color: MatuColors.md3.on_background
-                    font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 13
-                    font.weight: Font.Medium
+                    font {
+                        family: Paths.usedFontFamily
+                        pixelSize: 13
+                        bold: true
+                    }
                     elide: Text.ElideRight
                     anchors.verticalCenter: parent.verticalCenter
                 }
@@ -103,8 +109,11 @@ Rectangle {
                 text: root.expanded ? "󰅃" : "󰅀"
                 color: MatuColors.md3.on_background
                 opacity: 0.7
-                font.family: "JetBrainsMono Nerd Font"
-                font.pixelSize: 14
+                font {
+                    family: Paths.usedFontFamily
+                    pixelSize: 14
+                    // bold: true
+                }
             }
 
             MouseArea {
@@ -153,8 +162,11 @@ Rectangle {
                     Text {
                         text: isActive ? "󰄬" : " "
                         color: MatuColors.md3.primary
-                        font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: 12
+                        font {
+                            family: Paths.usedFontFamily
+                            pixelSize: 12
+                            // bold: true
+                        }
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
@@ -163,9 +175,11 @@ Rectangle {
                         text: sinkName
                         color: MatuColors.md3.on_background
                         opacity: isActive ? 1.0 : 0.8
-                        font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: 12
-                        font.bold: isActive
+                        font {
+                            family: Paths.usedFontFamily
+                            pixelSize: 12
+                            bold: isActive
+                        }
                         elide: Text.ElideRight
                         anchors.verticalCenter: parent.verticalCenter
                     }
@@ -180,6 +194,7 @@ Rectangle {
                         setSinkProc.targetId = sinkId;
                         setSinkProc.running = true;
                         root.expanded = false;
+                        console.log(Paths.usedFontFamily)
                     }
                 }
             }

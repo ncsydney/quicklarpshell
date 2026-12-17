@@ -2,15 +2,16 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import QtQuick
-import "./bar"
+import "bar"
 import Quickshell.Io
-import "./widgets"
-import "./power_menu"
-import "./quicksettings"
-import "./mediaplayer"
-import "./applets"
-import "./settings"
-
+import "widgets"
+import "power_menu"
+import "quicksettings"
+import "mediaplayer"
+import "applets"
+import "settings"
+import "themeswitcher"
+import "state"
 ShellRoot {
     // ── Bar ────────────────────────────────────────────────────────────────
     Variants {
@@ -74,5 +75,11 @@ ShellRoot {
         }
     }
 
-    ThemeSwitcher {}
+    Variants {
+        model: Quickshell.screens
+        ThemeSwitcher {
+            property var modelData
+            screen: modelData
+        }
+    }
 }

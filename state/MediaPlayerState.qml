@@ -1,16 +1,38 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 
 QtObject {
     id: root
 
     property bool playerVisible: false
+    property var targetScreen: null
 
-    function toggle() { playerVisible = !playerVisible }
-    function show()   { playerVisible = true }
-    function hide()   { playerVisible = false }
+    function resolveScreen(scr) {
+        if (scr) return scr;
+        var focused = Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name);
+        return focused ?? (Quickshell.screens.length > 0 ? Quickshell.screens[0] : null);
+    }
+
+    function toggle(scr) {
+        if (!playerVisible) {
+            targetScreen = resolveScreen(scr);
+            playerVisible = true;
+        } else {
+            playerVisible = false;
+        }
+    }
+
+    function show(scr) {
+        targetScreen = resolveScreen(scr);
+        playerVisible = true;
+    }
+
+    function hide() {
+        playerVisible = false;
+    }
 
     // Functie om shuffle te toggelen op de actieve speler
     function toggleShuffle(player) {

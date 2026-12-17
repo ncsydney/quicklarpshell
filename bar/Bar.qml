@@ -6,6 +6,9 @@ import Quickshell.Io
 import "../theme"
 import "../mediaplayer"
 import "../settings"
+import "../state"
+import "../applets"
+import "../path"
 
 PanelWindow {
     id: root
@@ -70,8 +73,11 @@ PanelWindow {
                         Text {
                             anchors.centerIn: parent
                             text: "󰣇" // Of je logo-teken/glyph
-                            font.family: "JetBrainsMono Nerd Font"
-                            font.pixelSize: 20
+                            font {
+                                family: Paths.usedFontFamily
+                                pixelSize: 20
+                                bold: true
+                            }
 
                             color: mouseArea.containsMouse ? MatuColors.md3.primary : MatuColors.md3.on_surface
 
@@ -94,7 +100,7 @@ PanelWindow {
                     Separator { visible: SettingsState.showSeparators }
 
                     Workspaces {
-                        fontFamily: root.fontFamily
+                        fontFamily: Paths.usedFontFamily
                         fontSize: root.fontSize
                     }
 
@@ -118,8 +124,9 @@ PanelWindow {
                     spacing: 8
 
                     Network {}
+                    // Bluetooth{}
                     Separator { visible: SettingsState.showSeparators }
-                    Battery {}
+                    // Battery {}
                 }
 
                 MouseArea {

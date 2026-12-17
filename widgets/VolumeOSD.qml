@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import "../theme"
+import "../path"
 
 PanelWindow {
     id: root
@@ -131,8 +132,10 @@ PanelWindow {
                     : root.vol > 60 ? "\uf028"
                     : root.vol > 0  ? "\uf027"
                     :                 "\uf026"
-                font.pixelSize: 18
-                font.family:    "JetBrainsMono Nerd Font"
+                    font {
+                        family: Paths.usedFontFamily
+                        pixelSize: 18
+                    }
                 color: root.muted ? MatuColors.md3.error : MatuColors.md3.secondary
                 Behavior on color { ColorAnimation { duration: 150 } }
             }

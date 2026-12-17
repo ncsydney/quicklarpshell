@@ -2,6 +2,7 @@ import Quickshell
 import QtQuick
 import Quickshell.Io
 import "../theme"
+import "../path"
 
 Rectangle {
     id: root
@@ -27,7 +28,7 @@ Rectangle {
         Text {
             text: ""
             font {
-                family: "JetBrainsMono Nerd Font"
+                family: Paths.usedFontFamily
                 pixelSize: 16
                 bold: true
             }
@@ -37,9 +38,9 @@ Rectangle {
         }
 
         Text {
-            text: "Cliphist"
+            text: "Clipboard"
             font {
-                family: "JetBrainsMono Nerd Font"
+                family: Paths.usedFontFamily
                 pixelSize: 16
                 bold: true
             }

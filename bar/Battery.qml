@@ -1,10 +1,11 @@
 import Quickshell
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Services.UPower
 import "../theme"
 import "../settings"
-import Quickshell.Services.UPower
-
+import "../state"
+import "../path"
 RowLayout {
     id: root
     spacing: SettingsState.showBatteryPercentage ? 6 : 0
@@ -26,7 +27,7 @@ RowLayout {
         color: root.charging ? Colors.colPurple : Colors.colFg
 
         font {
-            family: "JetBrainsMono Nerd Font"
+            family:Paths.usedFontFamily
             pixelSize: 16
             bold: true
         }

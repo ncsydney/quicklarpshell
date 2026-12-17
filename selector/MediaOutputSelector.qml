@@ -3,6 +3,7 @@ import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
 import "../theme"
+import "../path"
 
 ColumnLayout {
     id: root
@@ -71,8 +72,8 @@ ColumnLayout {
             color: Colors.colFg
             font {
                 pixelSize: 14
-                family: "JetBrainsMono Nerd Font"
-                weight: Font.Bold
+                family: Paths.usedFontFamily
+                bold: true
             }
         }
         Item { Layout.fillWidth: true }
@@ -84,8 +85,10 @@ ColumnLayout {
                 anchors.centerIn: parent
                 text: "󰅖"
                 color: Colors.colFg
-                font.family: "JetBrainsMono Nerd Font"
-                font.pixelSize: 14
+                font {
+                    family: Paths.usedFontFamily
+                    pixelSize: 14
+                }
             }
             MouseArea {
                 anchors.fill: parent
@@ -105,12 +108,12 @@ ColumnLayout {
         Text {
             anchors.centerIn: parent
             visible: audioSinksModel.count === 0
-            text: "Geen audio-uitgangen gevonden"
+            text: "No audio output found"
             color: Colors.colFg
             opacity: 0.5
             font {
                 pixelSize: 12
-                family: "JetBrainsMono Nerd Font"
+                family: Paths.usedFontFamily
             }
         }
 
@@ -130,8 +133,10 @@ ColumnLayout {
                 Text {
                     text: model.isActive ? "󰓃" : "󰋋"
                     color: model.isActive ? Colors.colBlue : Colors.colFg
-                    font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 16
+                    font {
+                        family: Paths.usedFontFamily
+                        pixelSize: 16
+                    }
                 }
 
                 Text {
@@ -141,7 +146,7 @@ ColumnLayout {
                     elide: Text.ElideRight
                     font {
                         pixelSize: 12
-                        family: "JetBrainsMono Nerd Font"
+                        family: Paths.usedFontFamily
                         weight: model.isActive ? Font.Bold : Font.Normal
                     }
                 }
@@ -150,8 +155,10 @@ ColumnLayout {
                     visible: model.isActive
                     text: "󰄬"
                     color: Colors.colBlue
-                    font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 16
+                    font {
+                        family: Paths.usedFontFamily
+                        pixelSize: 16
+                    }
                 }
             }
 

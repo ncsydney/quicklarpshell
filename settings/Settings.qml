@@ -5,6 +5,8 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import "../theme"
+import "../state"
+import "../path"
 
 PanelWindow {
     id: root
@@ -12,7 +14,6 @@ PanelWindow {
     property int currentTab: 0
     property string searchQuery: ""
 
-    readonly property string uiFont: "JetBrainsMono Nerd Font"
     readonly property var tabs: [
         { icon: "󰕮", label: "Bar & Layout" },
         { icon: "󰚥", label: "Modules" },
@@ -50,9 +51,9 @@ PanelWindow {
         { key: "hyprBlurPasses", tab: 3, cat: "Hyprland", title: "Hyprland Blur Passes", subtitle: "Number of blur passes (higher = softer, more GPU)" },
         { key: "hyprInactiveOpacity", tab: 3, cat: "Hyprland", title: "Inactive Window Opacity", subtitle: "Opacity of unfocused windows" },
         { key: "hyprAnimations", tab: 3, cat: "Hyprland", title: "Hyprland Animations", subtitle: "Enable or disable window and workspace animations" },
-        { key: "hyprReload", tab: 3, cat: "Hyprland", title: "Reload Hyprland Lua Config", subtitle: "Reloads hyprland.lua & luaconfs and reapplies live tweaks" },
+        { key: "hyprReload", tab: 3, cat: "Hyprland", title: "Reload Hyprland Lua Config", subtitle: "Reloads hyprland.lua and reapplies live tweaks" },
         { key: "hyprOpenConfig", tab: 3, cat: "Hyprland", title: "Open Main Config (hyprland.lua)", subtitle: "Open /home/syd/.config/hypr/hyprland.lua in your editor" },
-        { key: "keybindsEdit", tab: 4, cat: "Keybinds", title: "Edit Keybinds File (keybinds.lua)", subtitle: "Open /home/syd/.config/hypr/luaconfs/keybinds.lua" },
+        { key: "keybindsEdit", tab: 4, cat: "Keybinds", title: "Edit Keybinds File (keybinds.lua)", subtitle: "Open /home/syd/.config/hypr/configs/keybinds.lua" },
         { key: "sysInfo", tab: 5, cat: "System", title: "Quickshell Desktop Shell System Info", subtitle: "View CPU, Kernel, RAM and Uptime" },
         { key: "copySettings", tab: 5, cat: "System", title: "Copy Settings to Clipboard", subtitle: "Copy full settings.json backup with wl-copy" },
         { key: "restartQuickshell", tab: 5, cat: "System", title: "Restart Quickshell", subtitle: "Restart the full shell if a component freezes" },
@@ -75,6 +76,7 @@ PanelWindow {
 
     IpcHandler {
         target: "settings"
+        enabled: root.screen === Quickshell.screens[0]
         function toggle(): void { SettingsState.toggle(); }
     }
 
@@ -128,14 +130,14 @@ PanelWindow {
     Process { id: matugenProc }
 
     function applyMatugen() {
-        const cmd =
-            "WP=$(grep -oE '\"[^\"]+\\.(png|jpg|jpeg|webp)\"' /home/syd/.config/hypr/luaconfs/curwall.lua 2>/dev/null | tr -d '\"' | head -n1); " +
-            "[ -z \"$WP\" ] && WP=$(swww query 2>/dev/null | grep -oP 'image: \\K.*' | head -n1); " +
-            "[ -z \"$WP\" ] && WP=$(hyprctl hyprpaper listactive 2>/dev/null | awk '{print $NF}' | head -n1); " +
-            "if [ -n \"$WP\" ]; then matugen image \"$WP\" -m " + SettingsState.matugenMode + " -t " + SettingsState.matugenScheme + "; fi";
-        matugenProc.command = ["bash", "-c", cmd];
-        root.restartProcess(matugenProc);
-    }
+            const cmd =
+                "WP=$(grep -oE '\"[^\"]+\\.(png|jpg|jpeg|webp)\"' \"" + Paths.curwallConfPath + "\" 2>/dev/null | tr -d '\"' | head -n1); " +
+                "[ -z \"$WP\" ] && WP=$(swww query 2>/dev/null | grep -oP 'image: \\K.*' | head -n1); " +
+                "[ -z \"$WP\" ] && WP=$(hyprctl hyprpaper listactive 2>/dev/null | awk '{print $NF}' | head -n1); " +
+                "if [ -n \"$WP\" ]; then matugen image \"$WP\" -m " + SettingsState.matugenMode + " -t " + SettingsState.matugenScheme + "; fi";
+            matugenProc.command = ["bash", "-c", cmd];
+            root.restartProcess(matugenProc);
+        }
 
     Process {
         id: sysInfoProc
@@ -157,40 +159,41 @@ PanelWindow {
     }
 
     Process {
-        id: keybindsProc
-        running: true
-        property string rawBuffer: ""
-        onStarted: rawBuffer = ""
-        command: ["python3", "-c",
-            "import os, re, json\n" +
-            "path = '/home/syd/.config/hypr/luaconfs/keybinds.lua'\n" +
-            "res = []\n" +
-            "if os.path.isfile(path):\n" +
-            "    with open(path, 'r', encoding='utf-8', errors='ignore') as f:\n" +
-            "        content = f.read()\n" +
-            "    m_mod = re.search(r'local\\s+mainMod\\s*=\\s*[\"\\']([^\"\\']+)[\"\\']', content)\n" +
-            "    main_mod = m_mod.group(1) if m_mod else 'SUPER'\n" +
-            "    for line in content.splitlines():\n" +
-            "        s = line.strip()\n" +
-            "        if not s or s.startswith('--'): continue\n" +
-            "        m = re.match(r'^hl\\.bind[a-z]*\\s*\\((.+)\\)\\s*$', s)\n" +
-            "        if m:\n" +
-            "            parts = m.group(1).split(',', 1)\n" +
-            "            if len(parts) == 2:\n" +
-            "                raw_combo, raw_act = parts[0].strip(), parts[1].strip()\n" +
-            "                combo = raw_combo.replace('mainMod', main_mod).replace('..', '').replace('\"', '').replace(\"'\", '')\n" +
-            "                combo = re.sub(r'\\s+', ' ', combo).strip()\n" +
-            "                m_cmd = re.search(r'exec_cmd\\s*\\(\\s*([\"\\']?)(.*?)\\1\\s*\\)', raw_act)\n" +
-            "                action = m_cmd.group(2) if m_cmd else re.sub(r'^hl\\.dsp\\.', '', raw_act).rstrip(')')\n" +
-            "                res.append({'combo': combo, 'action': action})\n" +
-            "print(json.dumps(res))"
-        ]
-        stdout: SplitParser { onRead: line => keybindsProc.rawBuffer += line }
-        onExited: {
-            try { root.parsedKeybinds = JSON.parse(keybindsProc.rawBuffer); }
-            catch (e) { root.parsedKeybinds = []; }
+            id: keybindsProc
+            running: true
+            property string rawBuffer: ""
+            onStarted: rawBuffer = ""
+            command: ["python3", "-c",
+                "import os, re, json, sys\n" +
+                "path = sys.argv[1]\n" +
+                "res = []\n" +
+                "if os.path.isfile(path):\n" +
+                "    with open(path, 'r', encoding='utf-8', errors='ignore') as f:\n" +
+                "        content = f.read()\n" +
+                "    m_mod = re.search(r'local\\s+mainMod\\s*=\\s*[\"\\']([^\"\\']+)[\"\\']', content)\n" +
+                "    main_mod = m_mod.group(1) if m_mod else 'SUPER'\n" +
+                "    for line in content.splitlines():\n" +
+                "        s = line.strip()\n" +
+                "        if not s or s.startswith('--'): continue\n" +
+                "        m = re.match(r'^hl\\.bind[a-z]*\\s*\\((.+)\\)\\s*$', s)\n" +
+                "        if m:\n" +
+                "            parts = m.group(1).split(',', 1)\n" +
+                "            if len(parts) == 2:\n" +
+                "                raw_combo, raw_act = parts[0].strip(), parts[1].strip()\n" +
+                "                combo = raw_combo.replace('mainMod', main_mod).replace('..', '').replace('\"', '').replace(\"'\", '')\n" +
+                "                combo = re.sub(r'\\s+', ' ', combo).strip()\n" +
+                "                m_cmd = re.search(r'exec_cmd\\s*\\(\\s*([\"\\']?)(.*?)\\1\\s*\\)', raw_act)\n" +
+                "                action = m_cmd.group(2) if m_cmd else re.sub(r'^hl\\.dsp\\.', '', raw_act).rstrip(')')\n" +
+                "                res.append({'combo': combo, 'action': action})\n" +
+                "print(json.dumps(res))",
+                Paths.hyprlandConfigDir + "keybinds.lua"
+            ]
+            stdout: SplitParser { onRead: line => keybindsProc.rawBuffer += line }
+            onExited: {
+                try { root.parsedKeybinds = JSON.parse(keybindsProc.rawBuffer); }
+                catch (e) { root.parsedKeybinds = []; }
+            }
         }
-    }
 
     Rectangle {
         anchors.fill: parent
@@ -239,7 +242,11 @@ PanelWindow {
                     Text {
                         text: "Settings"
                         color: MatuColors.md3.on_surface
-                        font { family: root.uiFont; pixelSize: 16; bold: true }
+                        font {
+                            family: Paths.usedFontFamily
+                            pixelSize: 16
+                            bold: true
+                        }
                         Layout.leftMargin: 6
                     }
 
@@ -261,14 +268,20 @@ PanelWindow {
                             Text {
                                 text: "󰍉"
                                 color: searchInput.activeFocus ? MatuColors.md3.primary : MatuColors.md3.on_surface_variant
-                                font { family: root.uiFont; pixelSize: 14 }
+                                font {
+                                    family: Paths.usedFontFamily
+                                    pixelSize: 14
+                                }
                             }
 
                             TextInput {
                                 id: searchInput
                                 Layout.fillWidth: true
                                 color: MatuColors.md3.on_surface
-                                font { family: root.uiFont; pixelSize: 12 }
+                                font {
+                                    family: Paths.usedFontFamily
+                                    pixelSize: 12
+                                }
                                 clip: true
                                 selectByMouse: true
                                 onTextChanged: root.searchQuery = text
@@ -279,7 +292,10 @@ PanelWindow {
                                     text: "Search..."
                                     color: MatuColors.md3.on_surface_variant
                                     opacity: 0.65
-                                    font { family: root.uiFont; pixelSize: 12 }
+                                    font {
+                                        family: Paths.usedFontFamily
+                                        pixelSize: 12
+                                    }
                                     visible: searchInput.text === ""
                                 }
                             }
@@ -318,12 +334,19 @@ PanelWindow {
                                 Text {
                                     text: modelData.icon
                                     color: navItem.isActive ? MatuColors.md3.primary : MatuColors.md3.on_surface_variant
-                                    font { family: root.uiFont; pixelSize: 15 }
+                                    font {
+                                        family: Paths.usedFontFamily
+                                        pixelSize: 15
+                                    }
                                 }
                                 Text {
                                     text: modelData.label
                                     color: MatuColors.md3.on_surface
-                                    font { family: root.uiFont; pixelSize: 13; bold: navItem.isActive }
+                                    font {
+                                        family: Paths.usedFontFamily
+                                        pixelSize: 13
+                                        bold: navItem.isActive
+                                    }
                                 }
                             }
 
@@ -351,8 +374,19 @@ PanelWindow {
                         Row {
                             anchors.centerIn: parent
                             spacing: 8
-                            Text { text: "󰑓"; color: MatuColors.md3.error; font { family: root.uiFont; pixelSize: 14 } }
-                            Text { text: "Reset To Defaults"; color: MatuColors.md3.on_surface; font { family: root.uiFont; pixelSize: 12 } }
+                            Text {
+                                text: "󰑓"; color: MatuColors.md3.error
+                                font {
+                                    family: Paths.usedFontFamily
+                                    pixelSize: 14
+                                }
+                            }
+                            Text { text: "Reset To Defaults"; color: MatuColors.md3.on_surface
+                                font {
+                                    family: Paths.usedFontFamily
+                                    pixelSize: 12
+                                }
+                            }
                         }
 
                         MouseArea {
@@ -381,7 +415,10 @@ PanelWindow {
                               ? ("Search results for \"" + root.searchQuery + "\"")
                               : root.tabs[root.currentTab].label
                         color: MatuColors.md3.on_surface
-                        font { family: root.uiFont; pixelSize: 18; bold: true }
+                        font {
+                            family: Paths.usedFontFamily
+                            pixelSize: 18
+                            bold: true }
                     }
 
                     Item { Layout.fillWidth: true }
@@ -393,7 +430,10 @@ PanelWindow {
                             anchors.centerIn: parent
                             text: "󰅖"
                             color: MatuColors.md3.on_surface
-                            font { family: root.uiFont; pixelSize: 14 }
+                            font {
+                                family: Paths.usedFontFamily
+                                pixelSize: 14
+                            }
                         }
                         MouseArea {
                             id: closeMa
@@ -591,7 +631,11 @@ PanelWindow {
                                                     anchors.centerIn: parent
                                                     text: modelData.lbl
                                                     color: MatuColors.md3.on_primary
-                                                    font { family: root.uiFont; pixelSize: 11; bold: true }
+                                                    font {
+                                                        family: Paths.usedFontFamily
+                                                        pixelSize: 11;
+                                                        bold: true
+                                                    }
                                                 }
                                             }
                                         }
@@ -786,7 +830,7 @@ PanelWindow {
                                 title: meta.title
                                 subtitle: meta.subtitle
                                 buttonText: "Open Lua"
-                                onTriggered: Quickshell.execDetached(["xdg-open", "/home/syd/.config/hypr/hyprland.lua"])
+                                onTriggered: Quickshell.execDetached(["xdg-open", Paths.hyprlandConfigPath])
                             }
                         }
 
@@ -801,16 +845,18 @@ PanelWindow {
                                 title: meta.title
                                 subtitle: meta.subtitle
                                 buttonText: "Open Lua"
-                                onTriggered: Quickshell.execDetached(["xdg-open", "/home/syd/.config/hypr/luaconfs/keybinds.lua"])
+                                onTriggered: Quickshell.execDetached(["xdg-open", Paths.hyprlandConfigDir + "keybinds.lua"])
                             }
 
                             Text {
                                 visible: root.parsedKeybinds.length === 0
-                                text: "No keybinds found in /home/syd/.config/hypr/luaconfs/keybinds.lua"
+                                text: "No keybinds found in " + Paths.hyprlandConfigDir + "keybinds.lua"
                                 color: MatuColors.md3.on_surface_variant
-                                font { family: root.uiFont; pixelSize: 12 }
+                                font {
+                                    family: Paths.usedFontFamily
+                                    pixelSize: 12
+                                }
                             }
-
                             Repeater {
                                 model: root.parsedKeybinds
 
@@ -837,7 +883,10 @@ PanelWindow {
                                                 anchors.centerIn: parent
                                                 text: modelData.combo
                                                 color: MatuColors.md3.primary
-                                                font { family: root.uiFont; pixelSize: 11; bold: true }
+                                                font {
+                                                    family: Paths.usedFontFamily
+                                                    pixelSize: 11
+                                                    bold: true }
                                             }
                                         }
 
@@ -845,7 +894,10 @@ PanelWindow {
                                             Layout.fillWidth: true
                                             text: modelData.action
                                             color: MatuColors.md3.on_surface
-                                            font { family: root.uiFont; pixelSize: 12 }
+                                            font {
+                                                family: Paths.usedFontFamily
+                                                pixelSize: 12
+                                            }
                                             elide: Text.ElideRight
                                         }
                                     }
@@ -869,24 +921,34 @@ PanelWindow {
                                     Text {
                                         text: root.item("sysInfo").title
                                         color: MatuColors.md3.primary
-                                        font { family: root.uiFont; pixelSize: 14; bold: true }
+                                        font {
+                                            family: Paths.usedFontFamily
+                                            pixelSize: 14
+                                            bold: true }
                                     }
                                     Text {
                                         text: "CPU: " + root.sysCpu
                                         color: MatuColors.md3.on_surface
-                                        font { family: root.uiFont; pixelSize: 11 }
+                                        font {
+                                            family: Paths.usedFontFamily
+                                            pixelSize: 11
+                                        }
                                         elide: Text.ElideRight
                                         Layout.fillWidth: true
                                     }
                                     Text {
                                         text: "Kernel: " + root.sysKernel + "  •  RAM: " + root.sysRam
                                         color: MatuColors.md3.on_surface_variant
-                                        font { family: root.uiFont; pixelSize: 11 }
+                                        font {
+                                            family: Paths.usedFontFamily
+                                            pixelSize: 11 }
                                     }
                                     Text {
                                         text: "Uptime: " + root.sysUptime
                                         color: MatuColors.md3.on_surface_variant
-                                        font { family: root.uiFont; pixelSize: 11 }
+                                        font {
+                                            family: Paths.usedFontFamily
+                                            pixelSize: 11 }
                                     }
                                 }
                             }
@@ -958,7 +1020,10 @@ PanelWindow {
                                                 anchors.centerIn: parent
                                                 text: modelData.cat + " 󰁔"
                                                 color: MatuColors.md3.primary
-                                                font { family: root.uiFont; pixelSize: 11; bold: true }
+                                                font {
+                                                    family: Paths.usedFontFamily
+                                                    pixelSize: 11
+                                                    bold: true }
                                             }
                                         }
                                     }
@@ -1000,12 +1065,19 @@ PanelWindow {
         Text {
             text: parent.title
             color: MatuColors.md3.on_surface
-            font { family: root.uiFont; pixelSize: 13; bold: true }
+            font {
+                family: Paths.usedFontFamily
+                pixelSize: 13
+                bold: true
+            }
         }
         Text {
             text: parent.subtitle
             color: MatuColors.md3.on_surface_variant
-            font { family: root.uiFont; pixelSize: 11 }
+            font {
+                family: Paths.usedFontFamily
+                pixelSize: 11
+            }
             elide: Text.ElideRight
             width: parent.width
         }
@@ -1093,7 +1165,10 @@ PanelWindow {
                         anchors.centerIn: parent
                         text: Math.round(sliderRoot.value) + sliderRoot.unit
                         color: MatuColors.md3.primary
-                        font { family: root.uiFont; pixelSize: 12; bold: true }
+                        font {
+                            family: Paths.usedFontFamily
+                            pixelSize: 12
+                            bold: true }
                     }
                 }
             }
@@ -1131,7 +1206,11 @@ PanelWindow {
                             anchors.centerIn: parent
                             text: modelData.label
                             color: choiceBtn.isChosen ? MatuColors.md3.on_primary : MatuColors.md3.on_surface
-                            font { family: root.uiFont; pixelSize: 11; bold: choiceBtn.isChosen }
+                            font {
+                                family: Paths.usedFontFamily
+                                pixelSize: 11
+                                bold: choiceBtn.isChosen
+                            }
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -1165,7 +1244,11 @@ PanelWindow {
                     anchors.centerIn: parent
                     text: actionRow.buttonText
                     color: MatuColors.md3.on_primary
-                    font { family: root.uiFont; pixelSize: 12; bold: true }
+                    font {
+                        family: Paths.usedFontFamily
+                        pixelSize: 12
+                        bold: true
+                    }
                 }
                 MouseArea {
                     id: actionMa

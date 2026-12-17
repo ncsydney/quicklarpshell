@@ -5,6 +5,8 @@ import Quickshell.Bluetooth
 import Quickshell.Io
 import "../quicksettings"
 import "../theme"
+import "../state"
+import "../path"
 
 Rectangle {
     id: root
@@ -14,7 +16,7 @@ Rectangle {
     clip: true
 
     property var adapter: Bluetooth.defaultAdapter
-    property bool isEnabled: adapter ? adapter.enabled : false
+    property bool isEnabled: Boolean(adapter && adapter.enabled)
 
     property var connectedDevice: {
         if (!adapter || !adapter.devices) return null;
@@ -40,9 +42,11 @@ Rectangle {
                 if (!connectedDevice) return "󰂯"
                 return "󰂱"
             }
-            font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: 16
-            font.bold: true
+            font {
+                family: Paths.usedFontFamily
+                pixelSize: 16
+                bold: true
+            }
             readonly property color baseColor: isEnabled ? MatuColors.md3.primary : MatuColors.md3.on_background
             color: mouseArea.containsMouse ? Qt.lighter(baseColor, 1.3) : baseColor
 
@@ -61,9 +65,11 @@ Rectangle {
                     if (!connectedDevice) return "Bluetooth"
                     return connectedDevice.name;
                 }
-                font.family: "JetBrainsMono Nerd Font"
-                font.pixelSize: connectedDevice ? 13 : 15
-                font.bold: true
+                font {
+                    family: Paths.usedFontFamily
+                    pixelSize: connectedDevice ? 13 : 15
+                    bold: true
+                }
                 color: mouseArea.containsMouse ? MatuColors.md3.primary : MatuColors.md3.on_background
                 elide: Text.ElideRight
 
@@ -73,13 +79,15 @@ Rectangle {
             // Compacte batterij-indicator onder de apparaatnaam (alleen zichtbaar indien beschikbaar)
             Text {
                 Layout.fillWidth: true
-                visible: isEnabled && connectedDevice && connectedDevice.batteryAvailable
+                visible: Boolean(isEnabled && connectedDevice && connectedDevice.batteryAvailable)
                 text: connectedDevice && connectedDevice.batteryAvailable
-                      ? Math.round(connectedDevice.battery * 100) + "%"
-                      : ""
-                font.family: "JetBrainsMono Nerd Font"
-                font.pixelSize: 14
-                font.bold: true
+                        ? Math.round(connectedDevice.battery * 100) + "%"
+                        : ""
+                font {
+                    family: Paths.usedFontFamily
+                    pixelSize: 16
+                    bold: true
+                }
                 color: mouseArea.containsMouse ? MatuColors.md3.primary : MatuColors.md3.on_background
                 opacity: 0.75
                 elide: Text.ElideRight

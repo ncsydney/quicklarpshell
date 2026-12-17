@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import Quickshell.Bluetooth
 import Quickshell.Io
 import "../theme"
+import "../path"
 
 ColumnLayout {
     id: root
@@ -33,8 +34,8 @@ ColumnLayout {
             color: MatuColors.md3.on_background
             font {
                 pixelSize: 14
-                family: "JetBrainsMono Nerd Font"
-                weight: Font.Bold
+                family: Paths.usedFontFamily
+                bold: true
             }
         }
 
@@ -83,8 +84,10 @@ ColumnLayout {
                 anchors.centerIn: parent
                 text: root.isScanning ? "Scanning." : "Scan"
                 color: MatuColors.md3.on_background
-                font.family: "JetBrainsMono Nerd Font"
-                font.pixelSize: 12
+                font {
+                    family: Paths.usedFontFamily
+                    pixelSize: 12
+                }
             }
             MouseArea {
                 anchors.fill: parent
@@ -107,8 +110,10 @@ ColumnLayout {
                 anchors.centerIn: parent
                 text: "󰅖"
                 color: MatuColors.md3.on_background
-                font.family: "JetBrainsMono Nerd Font"
-                font.pixelSize: 14
+                font {
+                    family: Paths.usedFontFamily
+                    pixelSize: 14
+                }
             }
             MouseArea {
                 anchors.fill: parent
@@ -134,7 +139,7 @@ ColumnLayout {
             opacity: 0.5
             font {
                 pixelSize: 12
-                family: "JetBrainsMono Nerd Font"
+                family: Paths.usedFontFamily
             }
         }
 
@@ -154,8 +159,10 @@ ColumnLayout {
                 Text {
                     text: modelData.connected ? "󰂱" : "󰂯"
                     color: modelData.connected ? MatuColors.md3.primary : MatuColors.md3.on_background
-                    font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 16
+                    font {
+                        family: Paths.usedFontFamily
+                        pixelSize: 16
+                    }
                 }
 
                 Text {
@@ -171,7 +178,7 @@ ColumnLayout {
                     elide: Text.ElideRight
                     font {
                         pixelSize: 12
-                        family: "JetBrainsMono Nerd Font"
+                        family: Paths.usedFontFamily
                         weight: modelData.connected ? Font.Bold : Font.Normal
                     }
                 }
@@ -180,8 +187,10 @@ ColumnLayout {
                     visible: modelData.connected
                     text: "󰄬"
                     color: MatuColors.md3.primary
-                    font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 16
+                    font {
+                        family: Paths.usedFontFamily
+                        pixelSize: 16
+                    }
                 }
             }
 

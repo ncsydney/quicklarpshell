@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../theme"
+import "../path"
 
 Slider {
     id: root
@@ -20,7 +21,7 @@ Slider {
 
     onMoved: {
         setVolProcess.command = ["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", Math.round(value) + "%"]
-        setVolProcess.running = true
+        if (!setVolProcess.running) setVolProcess.running = true;
     }
 
     // Proces om periodiek het werkelijke systeemvolume op te halen
@@ -47,22 +48,20 @@ Slider {
         running: true
         repeat: true
         onTriggered: {
-            if (!root.pressed) {
-                getVolProcess.running = true;
-            }
+            if (!getVolProcess.running) getVolProcess.running = true;
         }
     }
 
     handle: Item {}
 
     background: Rectangle {
-        implicitWidth: 200
-        implicitHeight: 44
-        radius: 12
-        color: Qt.rgba(1, 1, 1, 0.07)
-        border.color: Qt.alpha(MatuColors.md3.on_background)
-        border.width: 1
-        clip: true
+            implicitWidth: 200
+            implicitHeight: 44
+            radius: 12
+            color: Qt.rgba(1, 1, 1, 0.07)
+            border.color: Qt.alpha(MatuColors.md3.on_background, 0.2)
+            border.width: 1
+            clip: true
 
         Rectangle {
             width: root.visualPosition * parent.width
@@ -82,7 +81,7 @@ Slider {
                 Text {
                     text: ""
                     font {
-                        family: "JetBrainsMono Nerd Font"
+                        family: Paths.usedFontFamily
                         pixelSize: 16
                         bold: true
                     }
@@ -91,7 +90,7 @@ Slider {
                 Text {
                     text: "Volume"
                     font {
-                        family: "JetBrainsMono Nerd Font"
+                        family: Paths.usedFontFamily
                         pixelSize: 16
                         bold: true
                     }
@@ -103,8 +102,10 @@ Slider {
 
             Text {
                 text: Math.round(root.value) + "%"
-                font.family: "JetBrainsMono Nerd Font"
-                font.pixelSize: 12
+                font {
+                    family: Paths.usedFontFamily
+                    pixelSize: 12
+                }
                 color: MatuColors.md3.on_background
                 opacity: 0.7
                 Layout.alignment: Qt.AlignVCenter // Gecorrigeerd naar Qt.AlignVCenter

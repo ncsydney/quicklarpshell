@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import "../theme"
+import "../path"
 
 Rectangle {
     id: root
@@ -51,7 +52,7 @@ Rectangle {
         Text {
             text: "󰍭"
             font {
-                family: "JetBrainsMono Nerd Font"
+                family: Paths.usedFontFamily
                 pixelSize: 16
                 bold: true
             }
@@ -64,7 +65,7 @@ Rectangle {
         Text {
             text: isMuted ? "Muted" : "Mic Mute"
             font {
-                family: "JetBrainsMono Nerd Font"
+                family: Paths.usedFontFamily
                 pixelSize: 16
                 bold: true
             }

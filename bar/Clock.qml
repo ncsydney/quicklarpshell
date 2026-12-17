@@ -3,6 +3,8 @@ import Quickshell
 import Quickshell.Io
 import "../theme"
 import "../settings"
+import "../state"
+import "../path"
 
 Text {
     id: root
@@ -27,7 +29,8 @@ Text {
     }
 
     font {
-        family: "SF Mono"
+        // family: "SF Mono"
+        family: Paths.usedFontFamily
         letterSpacing: -1
         pixelSize: 15
         weight: 600

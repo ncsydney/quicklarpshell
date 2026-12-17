@@ -1,13 +1,16 @@
-import Quickshell
-import Quickshell.Wayland
-import Quickshell.Io
-import QtQuick
-import QtQuick.Controls
 import Quickshell.Services.UPower
 import Quickshell.Bluetooth
+import Quickshell.Wayland
+import QtQuick.Controls
+import Quickshell.Io
+import Quickshell
+import QtQuick
 import "../theme"
 import "../bar"
 import "../applets"
+import "../state"
+import "../selector"
+import "../path"
 
 PanelWindow {
     id: root
@@ -16,17 +19,19 @@ PanelWindow {
     property string currentPowerProfile: "balanced"
 
     IpcHandler {
-        target: "quicksettings"
-        function toggle() {
-            QuickSettingsState.toggle();
-        }
-        function toggleBluetooth() {
-            if (!QuickSettingsState.settingsVisible) {
-                QuickSettingsState.show();
+            target: "quicksettings"
+            enabled: root.screen === Quickshell.screens[0]
+
+            function toggle() {
+                QuickSettingsState.toggle();
             }
-            QuickSettingsState.toggleBluetoothMenu();
+            function toggleBluetooth() {
+                if (!QuickSettingsState.settingsVisible) {
+                    QuickSettingsState.show();
+                }
+                QuickSettingsState.toggleBluetoothMenu();
+            }
         }
-    }
 
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
@@ -135,8 +140,8 @@ PanelWindow {
                         color: Colors.colFg
                         font {
                             pixelSize: 15
-                            family: "JetBrainsMono Nerd Font"
-                            weight: Font.Bold
+                            family: Paths.usedFontFamily
+                            bold: true
                         }
                     }
 
@@ -147,7 +152,7 @@ PanelWindow {
 
                         Network { showBorder: true }
                         Bluetooth {}
-                        PowerProfile {}
+                        // PowerProfile {}
                         MicMute {}
                         ClipBoard { showBorder: true }
                         NightLight {}
@@ -158,7 +163,7 @@ PanelWindow {
                         spacing: 12
                         AudioOutput {}
                         VolumeSlider {}
-                        BrightnessSlider {}
+                        // BrightnessSlider {}
                     }
                 }
 

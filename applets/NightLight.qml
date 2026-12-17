@@ -3,6 +3,8 @@ import QtQuick
 import Quickshell.Io
 import "../theme"
 import "../settings"
+import "../state"
+import "../path"
 
 Rectangle {
     id: root
@@ -46,8 +48,10 @@ Rectangle {
         Text {
             text: root.active ? "󰌵" : "󰌶"
             color: mouseArea.containsMouse ? MatuColors.md3.primary : Colors.colFg
-            font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: 16
+            font {
+                family: Paths.usedFontFamily
+                pixelSize: 16
+            }
             anchors.verticalCenter: parent.verticalCenter
 
             Behavior on color { ColorAnimation { duration: 150 } }
@@ -56,7 +60,7 @@ Rectangle {
         Text {
             text: "Night Light"
             color: mouseArea.containsMouse ? MatuColors.md3.primary : Colors.colFg
-            font.family: "JetBrainsMono Nerd Font"
+            font.family: Paths.usedFontFamily
             font {
                 pixelSize: 16
                 bold: true

@@ -5,19 +5,13 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Io
 import "../theme"
+import "../path"
 
 PanelWindow {
     id: root
 
     property var screen
     property bool pickerVisible: false
-
-    // ── Variabelen uit jouw bash-script ──────────────────────────────────────
-    readonly property string wallpaperBaseDir: Quickshell.env("HOME") + "/Pictures/backgrounds"
-    readonly property string curwallConfPath: Quickshell.env("HOME") + "/.config/hypr/curwall.conf"
-    readonly property string matugenConfigPath: Quickshell.env("HOME") + "/.config/matugen/config.toml"
-
-    // ── Huidige actieve wallpaper uit curwall.conf ───────────────────────────
     property string activeWallpaperPath: ""
 
     FileView {
@@ -46,6 +40,7 @@ PanelWindow {
     // ── IPC-koppeling ────────────────────────────────────────────────────────
     IpcHandler {
         target: "themeswitcher"
+        enabled: root.screen === Quickshell.screens[0]
         function toggle(): void {
             root.pickerVisible = !root.pickerVisible;
         }
@@ -195,8 +190,8 @@ PanelWindow {
             "--",
             targetPath,
             targetName,
-            root.curwallConfPath,
-            root.matugenConfigPath
+            Paths.curwallConfPath,
+            Paths.matugenConfigPath
         ]
     }
 
@@ -285,17 +280,21 @@ PanelWindow {
                     Text {
                         text: "Choose Wallpaper:"
                         color: MatuColors.md3.primary
-                        font.family: "JetBrainsMono Nerd Font"
-                        font.bold: true
-                        font.pixelSize: 13
+                        font {
+                            family: Paths.usedFontFamily
+                            pixelSize: 13
+                            bold: true
+                        }
                     }
 
                     TextInput {
                         id: searchInput
                         Layout.fillWidth: true
                         color: MatuColors.md3.on_surface
-                        font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: 13
+                        font {
+                            family: Paths.usedFontFamily
+                            pixelSize: 13
+                        }
                         clip: true
 
                         Keys.onEscapePressed: root.pickerVisible = false
@@ -324,8 +323,10 @@ PanelWindow {
                             anchors.fill: parent
                             text: "Search."
                             color: MatuColors.md3.on_surface_variant
-                            font.family: "JetBrainsMono Nerd Font"
-                            font.pixelSize: 13
+                            font {
+                                family: Paths.usedFontFamily
+                                pixelSize: 13
+                            }
                             visible: !searchInput.text
                         }
                     }
@@ -337,8 +338,10 @@ PanelWindow {
                         Text {
                             text: "Palet:"
                             color: MatuColors.md3.on_surface
-                            font.family: "JetBrainsMono Nerd Font"
-                            font.pixelSize: 11
+                            font {
+                                family: Paths.usedFontFamily
+                                pixelSize: 11
+                            }
                             anchors.verticalCenter: parent.verticalCenter
                             rightPadding: 4
                         }
@@ -382,7 +385,7 @@ PanelWindow {
 
                 model: FolderListModel {
                     id: folderModel
-                    folder: "file://" + root.wallpaperBaseDir
+                    folder: "file://" + Paths.wallpaperBaseDir
                     nameFilters: ["*.jpg", "*.jpeg", "*.png", "*.webp"]
                     showDirs: false
                     sortField: FolderListModel.Name
@@ -466,17 +469,21 @@ PanelWindow {
                                         Text {
                                             text: "󰄬"
                                             color: MatuColors.md3.primary
-                                            font.family: "JetBrainsMono Nerd Font"
-                                            font.bold: true
-                                            font.pixelSize: 11
+                                            font {
+                                                family: Paths.usedFontFamily
+                                                pixelSize: 11
+                                                bold: true
+                                            }
                                         }
 
                                         Text {
-                                            text: "Actief"
+                                            text: "Selected"
                                             color: MatuColors.md3.on_surface
-                                            font.family: "JetBrainsMono Nerd Font"
-                                            font.bold: true
-                                            font.pixelSize: 10
+                                            font {
+                                                family: Paths.usedFontFamily
+                                                pixelSize: 10
+                                                bold: true
+                                            }
                                         }
                                     }
                                 }
@@ -489,9 +496,11 @@ PanelWindow {
                                 color: isHighlighted
                                        ? MatuColors.md3.on_primary
                                        : MatuColors.md3.on_surface
-                                font.family: "JetBrainsMono Nerd Font"
-                                font.bold: isHighlighted || isActiveWallpaper
-                                font.pixelSize: 11
+                                font {
+                                    family: Paths.usedFontFamily
+                                    pixelSize: 11
+                                    bold: isHighlighted || isActiveWallpaper
+                                }
                                 elide: Text.ElideRight
                                 horizontalAlignment: Text.AlignHCenter
                             }

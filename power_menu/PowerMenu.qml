@@ -5,11 +5,16 @@ import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
 import "../theme"
+import "../state"
+import "../path"
 
 PanelWindow {
     id: root
 
     property var screen
+
+    readonly property bool isOpenForScreen: PowerMenuState.powerVisible &&
+        (!PowerMenuState.targetScreen || PowerMenuState.targetScreen === root.screen)
 
     // ── Keyboard selection state ─────────────────────────────────────────────
     property int selectedIndex: -1
@@ -29,17 +34,18 @@ PanelWindow {
     Connections {
         target: PowerMenuState
         function onPowerVisibleChanged() {
-            if (PowerMenuState.powerVisible)
+            if (root.isOpenForScreen)
                 powerCard.forceActiveFocus()
-            else
+            else if (!PowerMenuState.powerVisible)
                 root.selectedIndex = -1
         }
     }
 
     IpcHandler {
-        target: "powermenu"
-        function toggle() {
-            PowerMenuState.toggle();
+            target: "powermenu"
+            enabled: root.screen === Quickshell.screens[0]
+
+            function toggle(): void { PowerMenuState.toggle();
         }
     }
 
@@ -51,8 +57,10 @@ PanelWindow {
         right: true
     }
 
+    visible: root.isOpenForScreen || slideOffset > -(powerCard.height + 15)
+
     mask: Region {
-        item: PowerMenuState.powerVisible ? maskCover : null
+        item: root.isOpenForScreen ? maskCover : null
     }
 
     Item {
@@ -63,11 +71,11 @@ PanelWindow {
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: PowerMenuState.powerVisible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: root.isOpenForScreen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     WlrLayershell.namespace: "qs-powermenu-noanim"
 
     // ── Slide offset (binnen de clip-container onder de balk) ────────────────
-    property real slideOffset: PowerMenuState.powerVisible ? 0 : -(powerCard.height + 16)
+    property real slideOffset: root.isOpenForScreen ? 0 : -(powerCard.height + 16)
     Behavior on slideOffset {
         NumberAnimation { duration: 350; easing.type: Easing.OutCubic }
     }
@@ -102,11 +110,11 @@ PanelWindow {
 
     MouseArea {
         anchors.fill: parent
-        enabled: PowerMenuState.powerVisible
+        enabled: root.isOpenForScreen
         onClicked: PowerMenuState.hide()
     }
 
-    // ── Clip-container onder de balk (voorkomt schuiven over de balk heen) ───
+    // Clip-container onder de balk
     Item {
         id: menuClipBox
         x: 4
@@ -123,7 +131,7 @@ PanelWindow {
 
             // ── Key handling ──
             Keys.onPressed: function(event) {
-                if (!PowerMenuState.powerVisible) return;
+                if (!root.isOpenForScreen) return;
                 if (event.key === Qt.Key_Up) {
                     root.selectedIndex = (root.selectedIndex - 1 + root.buttonCount) % root.buttonCount;
                     event.accepted = true;
@@ -178,8 +186,12 @@ PanelWindow {
                     Layout.fillWidth: true
                     text: "POWER"
                     color: Qt.rgba(Colors.colFg.r, Colors.colFg.g, Colors.colFg.b, 0.35)
-                    font.pixelSize: 10
-                    font.letterSpacing: 3
+                    font {
+                        family: Paths.usedFontFamily
+                        pixelSize: 10
+                        bold: true
+                        letterSpacing: 3
+                    }
                     horizontalAlignment: Text.AlignHCenter
                 }
 

@@ -1,7 +1,8 @@
 pragma Singleton
+import Quickshell.Io
 import QtQuick
 import Quickshell
-import Quickshell.Io
+import "../path"
 
 QtObject {
     id: root
@@ -122,7 +123,7 @@ QtObject {
             "    },\n" +
             "})\n";
 
-        const luaPath = Quickshell.env("HOME") + "/.config/hypr/luaconfs/quickshell_overrides.lua";
+        const luaPath = Paths.hyprDir +"quickshell_overrides.lua";
 
         const cmd = "mkdir -p \"$(dirname \"$1\")\" && printf '%s' \"$2\" > \"$1\"; " +
                     "if [ -z \"$HYPRLAND_INSTANCE_SIGNATURE\" ]; then " +

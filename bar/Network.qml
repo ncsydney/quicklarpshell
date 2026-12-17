@@ -1,10 +1,13 @@
 import Quickshell
 import QtQuick
+import Quickshell.Io
 import QtQuick.Layouts
 import Quickshell.Networking
 import "../quicksettings"
 import "../settings"
 import "../theme"
+import "../state"
+import "../path"
 
 Rectangle {
     id: root
@@ -18,10 +21,64 @@ Rectangle {
     property bool showBorder: false
 
     property var wifiDevice: Networking.devices.values.find(d => d.type === DeviceType.Wifi)
+    property var ethernetDevice: Networking.devices.values.find(d => d.type === DeviceType.Ethernet)
     property var active: wifiDevice ? wifiDevice.networks.values.find(n => n.connected) : null
+
+    property bool ethActive: false
+    property string ethName: "Ethernet"
+    property bool _ethFoundInCycle: false
+
+    readonly property bool ethernetConnected: Boolean(
+        root.ethActive ||
+        (ethernetDevice && (
+            ethernetDevice.connected === true ||
+            ethernetDevice.active === true ||
+            String(ethernetDevice.state ?? "").toLowerCase().indexOf("connected") !== -1
+        ))
+    )
     readonly property real signal: active ? active.signalStrength : 0
 
+    Process {
+        id: ethCheckProc
+        command: ["nmcli", "-t", "-f", "NAME,TYPE,DEVICE", "connection", "show", "--active"]
+        stdout: SplitParser {
+            onRead: data => {
+                const lines = data.split("\n");
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i].trim();
+                    if (!line) continue;
+                    const parts = line.split(":");
+                    if (parts.length >= 2 && (parts[1] === "802-3-ethernet" || parts[1] === "ethernet")) {
+                        root._ethFoundInCycle = true;
+                        root.ethName = parts[0] || "Ethernet";
+                        root.ethActive = true;
+                    }
+                }
+            }
+        }
+        onExited: {
+            if (!root._ethFoundInCycle) {
+                root.ethActive = false;
+                root.ethName = "Ethernet";
+            }
+        }
+    }
+
+    Timer {
+        interval: 3000
+        running: true
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: {
+            if (!ethCheckProc.running) {
+                root._ethFoundInCycle = false;
+                ethCheckProc.running = true;
+            }
+        }
+    }
+
     readonly property string icon: {
+        if (root.ethernetConnected) return String.fromCodePoint(0xF0318) // Nerd Font ethernet/LAN icoon
         if (!Networking.wifiEnabled) return String.fromCodePoint(0xF05AA)
         if (!active) return String.fromCodePoint(0xF092D)
 
@@ -46,7 +103,7 @@ Rectangle {
         Text {
             text: root.icon
             font {
-                family: "JetBrainsMono Nerd Font"
+                family: Paths.usedFontFamily
                 pixelSize: 16
                 bold: true
             }
@@ -61,12 +118,15 @@ Rectangle {
         Text {
             visible: root.showLabel
             text: {
+                if (root.ethernetConnected) {
+                    return root.ethName || ethernetDevice?.name || ethernetDevice?.interfaceName || "Ethernet"
+                }
                 if (!Networking.wifiEnabled) return "WiFi Off"
                 if (!root.active) return "WiFi"
                 return root.active.name
             }
             font {
-                family: "JetBrainsMono Nerd Font"
+                family: Paths.usedFontFamily
                 pixelSize: 16
                 bold: true
             }

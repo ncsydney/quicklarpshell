@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import "../theme"
+import "../path"
 
 Rectangle {
     id: root
@@ -30,7 +31,7 @@ Rectangle {
         Text {
             text: currentPowerProfile === "performance" ? "" : (currentPowerProfile === "power-saver" ? "" : "")
             font {
-                family: "JetBrainsMono Nerd Font"
+                family: Paths.usedFontFamily
                 pixelSize: 16
                 bold: true
             }
@@ -43,7 +44,7 @@ Rectangle {
         Text {
             text: currentPowerProfile.charAt(0).toUpperCase() + currentPowerProfile.slice(1)
             font {
-                family: "JetBrainsMono Nerd Font"
+                family: Paths.usedFontFamily
                 pixelSize: 16
                 bold: true
             }
