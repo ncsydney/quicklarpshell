@@ -13,7 +13,7 @@ Singleton {
     readonly property string matugenConfigPath: Quickshell.env("HOME") + "/.config/matugen/config.toml" // /themeswitcher/ThemeSwitcher.qml
 
     readonly property string hyprlandConfigPath: Quickshell.env("HOME") + "/.config/hypr/hyprland.lua"  // /settings/Settings.qml
-    readonly property string hyprlandConfigDir: Quickshell.env("HOME") + "/.config/hypr/configs/"       // /settings/Settings.qml
+    readonly property string hyprlandConfigDir: Quickshell.env("HOME") + "/.config/hypr/luaconfs/"       // /settings/Settings.qml
     readonly property string hyprDir: Quickshell.env("HOME") + "/.config/hypr/"                         // /state/SettingsState.qml
 
 }

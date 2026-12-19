@@ -13,6 +13,10 @@ import "../path"
 PanelWindow {
     id: root
 
+    property bool peripheralsOpen: false
+    property real peripheralsAnchorX: 0
+    signal peripheralsToggled(real anchorX)
+
     Process {
         id: quickSettingsProcess
         command: ["qs", "ipc", "call", "quicksettings", "toggle"]
@@ -44,6 +48,7 @@ PanelWindow {
     readonly property color pillBg: Qt.alpha(MatuColors.md3.surface, 0.86)
 
     Item {
+        id: barContent
         anchors.fill: parent
         anchors.margins: SettingsState.barMargin
 
@@ -126,7 +131,7 @@ PanelWindow {
                     Network {}
                     // Bluetooth{}
                     Separator { visible: SettingsState.showSeparators }
-                    // Battery {}
+                    Battery {}
                 }
 
                 MouseArea {
@@ -140,31 +145,44 @@ PanelWindow {
             }
         }
 
-        Rectangle {
+        // Midden: Klok-pill + losstaande PeripheralsBattery-knop
+        RowLayout {
             anchors.centerIn: parent
             height: parent.height
-            color: root.pillBg
-            radius: root.pillRadius
-            implicitWidth: mediaRow.implicitWidth + (SettingsState.showSeparators ? 0 : 24)
+            spacing: 8
 
-            RowLayout {
-                id: mediaRow
-                anchors.centerIn: parent
+            Rectangle {
+                Layout.fillHeight: true
+                color: root.pillBg
+                radius: root.pillRadius
+                implicitWidth: mediaRow.implicitWidth + (SettingsState.showSeparators ? 0 : 24)
 
-                Separator { visible: SettingsState.showSeparators }
+                RowLayout {
+                    id: mediaRow
+                    anchors.centerIn: parent
 
-                Clock {
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            mediaPlayerProcess.running = false;
-                            mediaPlayerProcess.running = true;
+                    Separator { visible: SettingsState.showSeparators }
+
+                    Clock {
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                mediaPlayerProcess.running = false;
+                                mediaPlayerProcess.running = true;
+                            }
                         }
                     }
-                }
 
-                Separator { visible: SettingsState.showSeparators }
+                    Separator { visible: SettingsState.showSeparators }
+                }
+            }
+
+            PeripheralsBattery {
+                id: peripheralsBattery
+                Layout.preferredWidth: barContent.height
+                Layout.preferredHeight: barContent.height
+                pillSize: barContent.height
             }
         }
     }

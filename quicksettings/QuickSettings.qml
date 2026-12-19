@@ -152,7 +152,7 @@ PanelWindow {
 
                         Network { showBorder: true }
                         Bluetooth {}
-                        // PowerProfile {}
+                        PowerProfile {}
                         MicMute {}
                         ClipBoard { showBorder: true }
                         NightLight {}
@@ -163,7 +163,7 @@ PanelWindow {
                         spacing: 12
                         AudioOutput {}
                         VolumeSlider {}
-                        // BrightnessSlider {}
+                        BrightnessSlider {}
                     }
                 }
 

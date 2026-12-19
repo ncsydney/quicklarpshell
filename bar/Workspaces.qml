@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Hyprland
 import "../theme"
-import "../settings"
 import "../state"
 import "../path"
 
